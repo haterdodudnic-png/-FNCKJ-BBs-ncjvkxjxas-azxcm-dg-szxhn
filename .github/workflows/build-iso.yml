@@ -1,0 +1,19 @@
+name: Build OverSword ISO
+on: [workflow_dispatch]
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair projeto
+        run: unzip -oq OverSword-Linux.zip
+      - name: Dependencias
+        run: sudo apt-get update && sudo apt-get install -y xorriso cpio imagemagick
+      - name: Gerar net installer
+        run: bash oversword/netinst.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OverSword-netinst
+          path: oversword/OverSword-netinst-amd64.iso
+          if-no-files-found: error
+          compression-level: 0
