@@ -3,17 +3,23 @@ on: [workflow_dispatch]
 jobs:
   iso:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Extrair projeto
         run: unzip -oq OverSword-Linux.zip
       - name: Dependencias
-        run: sudo apt-get update && sudo apt-get install -y xorriso cpio imagemagick
-      - name: Gerar net installer
-        run: bash oversword/netinst.sh
+        run: sudo apt-get update && sudo apt-get install -y xorriso cpio
+      - name: Gerar ISO
+        run: bash OverSword-Linux/build/build.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log
+          path: OverSword-Linux/out/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: OverSword-netinst
-          path: oversword/OverSword-netinst-amd64.iso
+          path: OverSword-Linux/out/*.iso
           if-no-files-found: error
           compression-level: 0
